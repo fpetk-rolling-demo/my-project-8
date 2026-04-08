@@ -1,0 +1,43 @@
+apiVersion: triggers.tekton.dev/v1beta1
+kind: EventListener
+metadata:
+  name: my-project-8-github-listener
+  namespace: rhdh-app
+spec:
+  serviceAccountName: my-project-8-tekton-triggers-sa
+  triggers:
+    - name: github-push
+      interceptors:
+        - ref:
+            name: github
+          params:
+            - name: eventTypes
+              value: ["push"]
+      bindings:
+        - ref: my-project-8-github-binding
+      template:
+        ref: my-project-8-pipeline-trigger
+
+    - name: github-pull-request
+      interceptors:
+        - ref:
+            name: github
+          params:
+            - name: eventTypes
+              value: ["pull_request"]
+      bindings:
+        - ref: my-project-8-github-binding
+      template:
+        ref: my-project-8-pipeline-trigger
+
+    - name: github-check-suite
+      interceptors:
+        - ref:
+            name: github
+          params:
+            - name: eventTypes
+              value: ["check_suite"]
+      bindings:
+        - ref: my-project-8-github-binding
+      template:
+        ref: my-project-8-pipeline-trigger
